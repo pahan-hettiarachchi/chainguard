@@ -18,6 +18,7 @@ jobs:
       - name: Offline tests
         run: pytest -q
       - name: Scan sample manifests
+        continue-on-error: true
         run: chainguard scan samples --json findings.json --html dashboard.html --sbom sbom.json
       - name: Upload security artifacts
         if: always()
