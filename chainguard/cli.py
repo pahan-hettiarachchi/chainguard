@@ -14,6 +14,7 @@ def main(argv=None):
     cmd.add_argument('--html', metavar='FILE')
     cmd.add_argument('--sbom', metavar='FILE')
     cmd.add_argument('--fail-on', choices=['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'], default='HIGH')
+    cmd.add_argument('--no-fail', dest='fail_on', action='store_const', const=None)
     args = parser.parse_args(argv)
     try:
         report = scan(args.path)
@@ -21,7 +22,7 @@ def main(argv=None):
         for output, writer in ((args.json, write_json), (args.html, write_html), (args.sbom, write_sbom)):
             if output:
                 writer(report, output)
-        return 1 if exceeds_threshold(report['findings'], args.fail_on) else 0
+        return 1 if args.fail_on and exceeds_threshold(report['findings'], args.fail_on) else 0
     except (OSError, ValueError, RuntimeError) as exc:
         print(f'chainguard: {exc}', file=sys.stderr)
         return 2

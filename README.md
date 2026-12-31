@@ -24,6 +24,7 @@ pip install -e '.[dev]'
 
 ```bash
 chainguard scan samples --fail-on HIGH --json findings.json --html dashboard.html --sbom sbom.json
+chainguard scan samples --no-fail --json findings.json --html dashboard.html --sbom sbom.json
 pytest -q
 ```
 
@@ -41,7 +42,7 @@ Exit codes: **0** no findings at/above threshold; **1** policy failure; **2** sc
 
 ## GitHub Actions
 
-`.github/workflows/chainguard.yml` installs the package, runs offline tests, scans `samples/`, and fails on HIGH/CRITICAL findings. Reports are uploaded as artifacts even when the scan step fails. For production, change the scan target to your actual dependency manifests.
+`.github/workflows/chainguard.yml` installs the package, runs offline tests, and scans the intentionally vulnerable `samples/` in report-only mode. Reports are uploaded as artifacts. By default, scans fail on HIGH or greater findings; use `--no-fail` to generate reports without applying that severity gate. For production, change the scan target to your actual dependency manifests.
 
 ## Scope and limitations
 

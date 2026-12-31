@@ -32,6 +32,8 @@ def test_cli_exit_codes(tmp_path):
     with patch('chainguard.cli.scan', return_value=report):
         assert main(['scan', str(tmp_path), '--fail-on', 'HIGH']) == 1
         assert main(['scan', str(tmp_path), '--fail-on', 'CRITICAL']) == 0
+        assert main(['scan', str(tmp_path)]) == 1
+        assert main(['scan', str(tmp_path), '--no-fail']) == 0
 
 
 def test_osv_mock():
