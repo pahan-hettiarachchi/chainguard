@@ -1,0 +1,31 @@
+name: ChainGuard Security Scan
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Offline tests
+        run: pytest -q
+      - name: Scan sample manifests
+        run: chainguard scan samples --fail-on HIGH --json findings.json --html dashboard.html --sbom sbom.json
+      - name: Upload security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chainguard-reports
+          path: |
+            findings.json
+            dashboard.html
+            sbom.json
+          if-no-files-found: ignore
